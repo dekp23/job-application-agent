@@ -1,0 +1,26 @@
+# Personal data - never commit
+profile.yaml
+*profile*.yaml
+!skills/job-application-agent/templates/profile.template.yaml
+job-search/
+tracker.csv
+*tracker*.csv
+*.xlsx
+*.pdf
+*.docx
+resumes/
+tailored/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Packaged builds
+*.skill
+*.zip

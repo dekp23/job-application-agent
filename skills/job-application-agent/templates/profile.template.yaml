@@ -1,0 +1,139 @@
+# Job Application Agent - user profile
+# Copy to job-search/profile.yaml in a PRIVATE location and fill in.
+# Leave unknown optional fields empty ("") - the agent pauses instead of guessing.
+# NEVER put passwords, SSNs, bank details or verification codes in this file.
+
+schema_version: 1
+last_updated: ""            # YYYY-MM-DD
+
+contact:
+  legal_first_name: ""
+  legal_last_name: ""
+  preferred_name: ""
+  pronouns: ""              # optional
+  email: ""                 # address used for applications (should match the connected mailbox)
+  phone: ""                 # e.g. +1 555 123 4567
+  city: ""
+  state_region: ""
+  country: ""
+  postal_code: ""
+  street_address: ""        # optional; some ATS require it
+  links:
+    linkedin: ""
+    github: ""
+    portfolio: ""
+    other: []
+
+resumes:                    # one entry per master resume / track
+  - label: "SWE"
+    use_for: ["software", "backend", "frontend", "full stack", "developer", "SWE"]
+    file_local: ""          # path on the machine running the browser (needed for uploads)
+    file_cloud: ""          # Drive/OneDrive link or path
+  - label: "Security"
+    use_for: ["security", "cyber", "SOC", "pentest", "appsec", "infosec"]
+    file_local: ""
+    file_cloud: ""
+  - label: "General"
+    use_for: []             # fallback when nothing else matches
+    file_local: ""
+    file_cloud: ""
+
+documents:
+  cover_letter_template: "" # path/link; empty = use templates/cover-letter.template.md
+  transcript: ""            # unofficial transcript PDF
+  portfolio_or_writing_sample: ""
+  tailored_output_folder: "job-search/tailored"
+
+education:
+  - school: ""
+    degree: ""              # e.g. B.S.
+    major: ""
+    minor: ""
+    gpa: ""                 # e.g. 3.72
+    gpa_scale: "4.0"
+    gpa_disclose: when_required   # always | when_required | never
+    start_month: ""         # MM
+    start_year: ""
+    grad_month: ""          # expected
+    grad_year: ""
+    coursework: []
+    honors: []
+
+experience_employers: []    # past/current employer names, for "previously worked here?" questions
+
+targets:
+  types: ["internship"]     # internship | co-op | new-grad | full-time | part-time
+  roles: []                 # e.g. ["Software Engineering Intern", "Security Engineering Intern"]
+  include_keywords: []
+  exclude_keywords: ["senior", "staff", "principal", "manager"]
+  locations: []             # ordered, e.g. ["New York, NY", "Remote - US"]
+  remote_ok: true
+  hybrid_ok: true
+  onsite_ok: true
+  relocate: false
+  travel_pct: 0
+  start_terms: []           # e.g. ["Summer 2027"]
+  availability: ""          # e.g. "2027-05-24" or "Available from May 2027"
+  min_compensation: ""      # number
+  compensation_unit: hourly # hourly | annual
+  currency: USD
+  exclude_companies: []
+
+compensation:
+  answer_style: open        # number | range | open
+  range_low: ""
+  range_high: ""
+  salary_history_answer: "" # leave empty -> agent pauses on salary-history questions
+
+work_authorization:         # per country: true / false
+  US: ""
+needs_sponsorship: ""       # true / false - answers "now OR in the future"
+visa_status: ""             # optional, e.g. "F-1 (eligible for CPT/OPT)"; leave empty to keep private
+clearance: none
+
+eligibility:
+  over_18: ""
+  background_check_ok: ""   # true / false / "" (pause)
+
+defaults:
+  heard_about: "Company website"
+  relatives_at_company: ""  # "none" to auto-answer; empty = pause
+  non_compete: ""           # "none" to auto-answer; empty = pause
+  sms_opt_in: false
+  current_company_when_student: school   # school | blank | employer name
+  additional_info_note: ""  # optional short note for "Additional information" boxes
+
+eeo:                        # each: your answer, or "decline"
+  gender: decline
+  hispanic_latino: decline
+  race_ethnicity: decline
+  veteran_status: decline
+  disability_status: decline
+  sexual_orientation: decline
+  transgender: decline
+
+preferences:
+  autonomy: supervised      # supervised | autonomous
+  tailor_resume: false
+  cover_letter: when_requested   # always | when_requested | never
+  apply_when_borderline: false
+  skip_on_knockout_question: false
+  max_batch: 10
+  follow_up_days: 7
+  draft_followups: true
+
+answer_bank_mode: review    # review (draft + ask) | auto (adapt and use)
+answer_bank:                # reusable approved answers; agent adapts per company
+  - question: "Why are you interested in this role/company?"
+    answer: ""
+  - question: "Describe a project you're proud of."
+    answer: ""
+  - question: "Tell us about a challenge you overcame."
+    answer: ""
+
+integrations:
+  storage_root: ""          # e.g. Google Drive folder link, or local path to job-search/
+  tracker: ""               # Google Sheet link, or path to tracker.csv/.xlsx
+  tracker_column_map: {}    # only if using an existing tracker with different columns
+  email_account: ""         # mailbox used for codes/confirmations
+  last_tracker_sync: ""     # YYYY-MM-DD
