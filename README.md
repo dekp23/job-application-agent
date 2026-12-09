@@ -60,3 +60,7 @@ Your `profile.yaml`, tracker exports and resumes hold personal information. Keep
 ```
 python3 -m unittest discover -s tests
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 Declan Perry
