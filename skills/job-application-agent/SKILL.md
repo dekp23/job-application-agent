@@ -19,6 +19,8 @@ This file is the control loop. Details live in companion files; open them only a
 | `templates/profile.template.yaml` | Creating a new profile |
 | `templates/cover-letter.template.md`, `templates/emails.md` | Writing a cover letter or drafting outreach/follow-up |
 | `scripts/dedupe.py` | Deduping a batch of URLs against a tracker CSV export (optional helper) |
+| `scripts/workday.js`, `scripts/icims.js` | Paste into the browser's run-JavaScript tool on that platform before searching or filling: tested helpers for search, reading postings, dropdowns and value checks |
+| `scripts/cover_letter.py` | Building a cover-letter PDF from a short JSON spec (needs `reportlab`) |
 
 Tools are named here by **capability** (browser automation, file storage, spreadsheet, email, document generation). Map each to whatever tool the current runtime provides; `references/capabilities.md` lists fallbacks when one is missing.
 
@@ -47,7 +49,7 @@ These exist because an application is sent in the user's name, to a real employe
 
 ## Step 1 — Intake
 
-Accept any of: one URL, a list of URLs, or search criteria ("SWE internships, summer 2027, NYC or remote"). For search criteria, search job boards and company career pages, then build a candidate list (company, role, URL, platform) — cap at the batch size in `preferences.max_batch` (default 10) unless the user says otherwise.
+Accept any of: one URL, a list of URLs, or search criteria ("SWE internships, summer 2027, NYC or remote"). For search criteria, use web search and aggregators to find **company names**, then list each company's current roles from its own ATS (`references/ats-playbook.md` → "Finding roles fast"); aggregator listings are often stale, and one ATS query replaces several searches. Build a candidate list (company, role, ATS URL, platform, posted date) — cap at the batch size in `preferences.max_batch` (default 10) unless the user says otherwise.
 
 Normalize each URL (strip tracking params like `utm_*`, `gh_src`, `lever-source`, `ref`, `source`; follow redirects to the ATS posting). Detect the platform from the host (see `references/ats-playbook.md` → "Detect the platform").
 
@@ -57,20 +59,23 @@ Check every candidate against the tracker **before any other work** (rules in `r
 
 ## Step 3 — Fit check and preparation
 
-For each remaining role, open the posting and extract: title, company, location/remote, employment type (internship/co-op/full-time), term/start date, grad-date window, sponsorship statement, compensation if listed, required vs preferred qualifications, application deadline, and any essay prompts.
+For each remaining role, extract from the posting: title, company, location/remote, employment type (internship/co-op/full-time), term/start date, grad-date window or class year, sponsorship statement, compensation if listed, required vs preferred qualifications, application deadline, and any essay prompts. Pull only these sentences (the platform helpers' `job()` does this) rather than reading the whole description.
 
 **Knockouts** (skip and log as `Skipped - Fit` with the reason) — any of:
 - Requires work authorization/sponsorship status the profile does not meet (e.g., "no sponsorship" when `needs_sponsorship: true`), or requires citizenship/clearance the user lacks.
-- Employment type, term, or graduation window doesn't match `targets`.
+- Employment type, term, graduation window, class year or credit minimum doesn't match the profile.
 - Location outside `targets.locations` and not remote, when `targets.relocate: false`.
 - Listed pay range maximum below `targets.min_compensation`.
 - Deadline passed or posting closed.
+- The form **requires** something the profile rules out (references when `provide_references: false`, a fee, an in-person test).
+
+**Look at the form before filling it.** Open the application once and read its step list or section headings (Workday and iCIMS show every step up front; single-page forms show all sections). Note any required references, transcripts, essays, clearance questions or class-year screens now. A knockout found here costs one page read; found mid-form it costs the whole form.
 
 Borderline cases (e.g., 1 of 5 required skills missing, seniority unclear) are **not** knockouts: apply if the profile's `preferences.apply_when_borderline` is true, otherwise pause with a one-line reason.
 
 **Prepare:**
 - **Resume:** pick the variant in `resumes` whose `use_for` keywords best match the title + required skills. If `preferences.tailor_resume` is true, produce a tailored PDF (rules in guardrail 1), name it `Resume - <Full Name> - <Company> - <Role>.pdf`, save it to the tailored-resumes folder, and record which file was used.
-- **Cover letter:** only if the posting requires/accepts one and `preferences.cover_letter` is `always` or `when_requested`. Use `templates/cover-letter.template.md`.
+- **Cover letter:** only if the posting requires/accepts one and `preferences.cover_letter` is `always` or `when_requested`. Write it with `templates/cover-letter.template.md`, then build the PDF with `scripts/cover_letter.py` (one JSON spec per letter; reuse shared sentences as `snippets` when writing several letters for one company). Be honest about required skills the user lacks rather than skipping over them.
 - **Field coverage:** list the questions you can already see on the posting/form. Any required question not covered by the profile or `screening-answers.md` rules goes on the "needs input" list. Batch these and ask the user once per run, not once per field.
 
 ## Run approval
@@ -96,10 +101,19 @@ The user's yes covers exactly the listed roles, accounts and attestations for th
 Use browser automation (prefer a browser tool over desktop screen control for websites). Read the platform section of `references/ats-playbook.md` first.
 
 Loop per page: read the page → map each field to the profile → fill → **re-read the page to verify values stuck** (dropdowns and date pickers often silently reject input) → next. Then:
-- **Uploads:** upload the chosen resume/cover-letter PDF from the machine where the browser runs. If the runtime can't upload files, pause and ask the user to attach it.
+- **Uploads:** upload the chosen resume/cover-letter PDF from the machine where the browser runs. If the runtime can't upload files, fill the rest of the page first, then ask the user once to attach the named files, and confirm they appear.
+- **Several roles at one company:** finish one application, then reuse it for the next (Workday: `/apply/useMyLastApplication`), changing only what differs (cover letter, referral source). Approval to submit the remaining roles with the same answers may be given once; still show each review page summary.
 - **Resume-parse autofill** (Workday, iCIMS, Taleo, etc.): after parsing, correct every auto-filled field against the profile — parsers often split dates and titles wrongly.
 - **Account creation / login:** follow the playbook; user enters passwords (guardrail 2). Fetch verification codes/magic links from email (guardrail 8); if email isn't connected, ask the user to paste the code.
 - **Screening questions:** follow `references/screening-answers.md`.
+
+### Keep runs lean
+
+A run can involve hundreds of tool calls, so small habits add up. Output quality comes from the guardrails and verification, not from volume of reading:
+- Load the platform helper once per site and verify with its `values()`/`status()` (a few hundred characters) instead of screenshots or full page text. Screenshot only to find a click position.
+- Batch predictable steps (focus → type → next field) into one browser call.
+- Fill required answers from the profile first; ask the user in batches, and save each new answer to the profile so the next run doesn't ask (Step 5).
+- Write a role's tracker row in one call when its status changes, not field by field.
 
 ## Step 5 — Pause conditions (human-in-the-loop)
 
@@ -111,7 +125,7 @@ Stop work on **that application**, save progress if the portal allows, note what
 - Portal errors that persist after one retry (save a screenshot or the error text for the user)
 - **Final submit in Supervised mode** — show the review page summary and wait
 
-When the user answers, resume where you stopped. Offer to save reusable answers (e.g., an essay on "Why this industry?") into the profile's `answer_bank` so the same question doesn't pause future runs.
+When the user answers, resume where you stopped. At the end of the run, offer to save every reusable answer into the profile — standard questions into their profile fields (start date, transportation, references, salary fallback…), essays into `answer_bank` — so the same question doesn't pause future runs.
 
 ## Step 6 — Submit, log, clean up
 

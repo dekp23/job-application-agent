@@ -25,6 +25,7 @@ Confirm prefilled values; ask for missing ones.
 - Legal first/last name, preferred name, pronouns (optional), email used for applications, phone, city/state/country, full mailing address (optional — some ATS require it; ask whether to store it).
 - LinkedIn, GitHub, portfolio/website, other links.
 - Education per school: school, degree, major/minor, GPA and scale (and whether to disclose it — `gpa_disclose: always | when_required | never`), start and expected graduation month/year, relevant coursework, honors.
+- Work history as form-ready `experience` entries (title, company, location, start/end month, current, bullets) taken from the resume — confirm any location or start month the resume doesn't state rather than guessing.
 
 ## Round 3 — Targets
 
@@ -44,6 +45,11 @@ These must come from the user; never infer them.
 - Age 18+? Able to pass a background check / drug test? (Answer only if the user specifies; otherwise pause when asked.)
 - Previously employed by or applied to a given company — answered per company when asked; store a list of past employers.
 - Security clearance (none/level).
+- Earliest exact start date (forms want a date); reliable transportation to work; credits completed by the start term (some roles require a minimum).
+- Ever employed by a government or the military (count a student job at a public university? — the user decides); OK to contact your current employer?; ever employed by a company's clients (usually "none").
+- Will you provide references when a form requires them? (If no, those roles are skipped before any form is filled.)
+- Numbers-only salary fields: use the low end of the posted range, your minimum, or pause?
+- AI resume-screening consents and "keep my data for other roles" consents: opt in or out? (Default out; portals say it doesn't affect the application.)
 - How did you hear about us — default "Company website" or "Job board", or as the user prefers.
 - Referral names — per run only, never invented.
 - **EEO / voluntary self-identification** (gender, race/ethnicity, veteran status, disability, sexual orientation, transgender status): for each, store the user's answer or `decline` (= "I don't wish to answer" / "Decline to self-identify"). Default every item to `decline` unless the user opts in. Explain that these questions are voluntary, that "decline" never counts against them, and that the choice is theirs.

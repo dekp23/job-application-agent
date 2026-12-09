@@ -13,6 +13,7 @@ It's written to be portable: instructions name tools by capability (browser auto
 - **Fit check** skips roles that fail on sponsorship, term, graduation window, location, pay floor or deadline, and logs why.
 - **Form filling** with per-platform notes for Workday, Greenhouse, Lever, Ashby, iCIMS, SmartRecruiters, Oracle/Taleo, SuccessFactors, Jobvite and Handshake.
 - **Email** is used to read verification codes and confirmation emails, and to write follow-ups as drafts only.
+- **Lean runs:** lists a company's open roles straight from its ATS (Workday, Greenhouse, Lever, Ashby, iCIMS), reads only the eligibility lines of each posting, checks the form for knockouts (e.g. required references) before filling it, and reuses tested browser helpers instead of rediscovering each portal's quirks.
 
 ## Guardrails
 
@@ -38,9 +39,13 @@ skills/job-application-agent/
 │   ├── cover-letter.template.md
 │   └── emails.md                 # follow-up / outreach drafts
 └── scripts/
-    └── dedupe.py                 # check URLs against a tracker CSV
+    ├── dedupe.py                 # check URLs against a tracker CSV
+    ├── workday.js                # browser helpers: search roles, read postings, dropdowns, value checks
+    ├── icims.js                  # browser helpers for iCIMS iframes and searchable dropdowns
+    └── cover_letter.py           # JSON spec -> one-page cover-letter PDF
 tests/
-└── test_dedupe.py
+├── test_dedupe.py
+└── test_cover_letter.py
 ```
 
 ## Install

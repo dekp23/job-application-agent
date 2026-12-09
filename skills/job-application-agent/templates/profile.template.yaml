@@ -61,6 +61,15 @@ education:
 
 experience_employers: []    # past/current employer names, for "previously worked here?" questions
 
+experience:                 # form-ready work history, copied from the resume (saves re-reading it every form)
+  - title: ""
+    company: ""
+    location: ""            # e.g. "Kingston, RI"; leave "" if unsure
+    start: ""               # YYYY-MM (forms needing a day get the 1st; say so in the summary)
+    end: ""                 # YYYY-MM, or "" if current
+    current: false
+    bullets: []             # resume bullets, verbatim or lightly trimmed
+
 targets:
   types: ["internship"]     # internship | co-op | new-grad | full-time | part-time
   roles: []                 # e.g. ["Software Engineering Intern", "Security Engineering Intern"]
@@ -73,7 +82,8 @@ targets:
   relocate: false
   travel_pct: 0
   start_terms: []           # e.g. ["Summer 2027"]
-  availability: ""          # e.g. "2027-05-24" or "Available from May 2027"
+  availability: ""          # text, e.g. "Available from late May 2027"
+  earliest_start: ""        # exact date for date fields, e.g. "2027-05-24"
   min_compensation: ""      # number
   compensation_unit: hourly # hourly | annual
   currency: USD
@@ -84,6 +94,7 @@ compensation:
   range_low: ""
   range_high: ""
   salary_history_answer: "" # leave empty -> agent pauses on salary-history questions
+  numeric_fallback: ""      # numbers-only salary fields: posted_low | min | "" (pause)
 
 work_authorization:         # per country: true / false
   US: ""
@@ -94,11 +105,17 @@ clearance: none
 eligibility:
   over_18: ""
   background_check_ok: ""   # true / false / "" (pause)
+  drug_test_ok: ""
+  reliable_transportation: ""   # true / false
+  credits_by_start: ""      # e.g. "60+" (some roles require a minimum)
 
 defaults:
   heard_about: "Company website"
   relatives_at_company: ""  # "none" to auto-answer; empty = pause
   non_compete: ""           # "none" to auto-answer; empty = pause
+  government_employment: "" # "none", or one line, e.g. "Student IT job at a public university, 2025-present"
+  contact_current_employer: ""  # yes / no
+  client_employment: ""     # "none" = never worked for the company's clients; empty = pause
   sms_opt_in: false
   current_company_when_student: school   # school | blank | employer name
   additional_info_note: ""  # optional short note for "Additional information" boxes
@@ -118,6 +135,9 @@ preferences:
   cover_letter: when_requested   # always | when_requested | never
   apply_when_borderline: false
   skip_on_knockout_question: false
+  provide_references: true  # false = skip roles whose form REQUIRES references
+  ai_screening_opt_in: false     # AI resume-screening consents (e.g. HiredScore)
+  retain_for_other_roles: false  # "keep my application for other openings" consents
   max_batch: 10
   follow_up_days: 7
   draft_followups: true

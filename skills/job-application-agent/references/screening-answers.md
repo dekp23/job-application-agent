@@ -19,10 +19,18 @@ Principle: answer exactly what is asked, from the profile or the user's own word
 | Willing to relocate / travel | `targets.relocate`, `targets.travel_pct`. |
 | Expected graduation | `education[*].grad_month/grad_year`. |
 | GPA | Follow `gpa_disclose`. If `when_required` and field optional → leave blank. Use the scale the field asks for; don't convert unless the profile gives the converted value. |
-| Desired salary / compensation expectation | `compensation.answer_style`: number → `min_compensation`; range → profile range; open → "Open to discussion" where free text is allowed. If a numeric-only required field and style is "open" → pause. |
+| Desired salary / compensation expectation | `compensation.answer_style`: number → `min_compensation`; range → profile range; open → free text like "Open — the posted range of $X–$Y/hr works for me" (or "Open to discussion" if no range is posted). Optional and no pay posted → leave blank. **Numbers-only required field** → follow `compensation.numeric_fallback`: `posted_low` = low end of the posted range, converted to the field's unit (hourly × 2080 for annual); `min` = `min_compensation`; empty → pause. Report the number used in the summary. |
 | **Current or past salary** | Many US states and cities ban salary-history questions. Answer only if the profile has an explicit `salary_history_answer`; otherwise pause. |
-| Start date / availability | `targets.availability` (or first day of the start term). |
-| How did you hear about us | `defaults.heard_about`; never claim a referral unless the user named the referrer for this company in this session. |
+| Start date / availability | `targets.earliest_start` (exact date) for date fields; `targets.availability` for text. If a role has fixed dates that begin before `earliest_start`, ask once whether the user can start then. |
+| Reliable transportation to work | `eligibility.reliable_transportation`. |
+| Ever employed by government / military | `defaults.government_employment` (`none`, or a one-line description such as a student job at a public university). Empty → pause. |
+| May we contact your current employer? | `defaults.contact_current_employer` (yes / no). Empty → pause. |
+| Employed by this company **or its clients** | "No" only if `defaults.client_employment: none`; otherwise pause. |
+| References (names, phones, emails) | Never invent. `preferences.provide_references: false` makes a *required* references section a knockout (see SKILL.md Step 3). |
+| AI-screening consent (e.g. "HiredScore") | `preferences.ai_screening_opt_in` (default false = choose the opt-out wording; portals state this doesn't affect the application). |
+| Keep my data for other roles | `preferences.retain_for_other_roles` (default false). |
+| How did you hear about us | Where you actually found it: the company's own site → company website/careers option; an aggregator → that site if listed, else "Job Board"/"Other" with its name. Fall back to `defaults.heard_about`. Never claim a referral unless the user named the referrer for this company in this session. |
+| Highest level of education (completed) | Highest **completed** credential (a current undergrad picks high school); the in-progress degree goes in the education section with "graduated: No". |
 | Referred by employee? | Only from the user, per company. Default "No". |
 | Previously employed by this company / applied before | From `experience` employers list and the tracker. |
 | Related to an employee / conflict of interest | Pause unless profile has `defaults.relatives_at_company: none`. |

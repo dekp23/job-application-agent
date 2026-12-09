@@ -13,6 +13,8 @@ The skill names tools by capability so any runtime (Claude, OpenAI, Gemini, loca
 | **Document generation** | Tailored resume PDF, cover letter PDF | PDF/DOCX skills or libraries, Docs export | Use the closest master resume unchanged; give cover-letter text for the user to paste. |
 | **Secure credential entry** | Passwords on portals | Password-manager integration, secure form-request tool | Hand control to the user to type the password themselves, then continue. |
 
+Partial browser support is common: a browser tool that can fill forms but **can't attach files** is still worth using — the user attaches the resume/cover letter when asked (save the files where that browser's machine can reach them first). Likewise, if the browser can run JavaScript, use the platform helpers in `scripts/`; if not, fill fields one by one.
+
 ## Choosing among tools
 
 - For websites, prefer a **browser tool** over desktop screen-control: it is faster, reads page structure, and is less error-prone.
