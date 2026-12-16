@@ -14,6 +14,7 @@ It's written to be portable: instructions name tools by capability (browser auto
 - **Form filling** with per-platform notes for Workday, Greenhouse, Lever, Ashby, iCIMS, SmartRecruiters, Oracle/Taleo, SuccessFactors, Jobvite and Handshake.
 - **Email** is used to read verification codes and confirmation emails, and to write follow-ups as drafts only.
 - **Lean runs:** lists a company's open roles straight from its ATS (Workday, Greenhouse, Lever, Ashby, iCIMS), reads only the eligibility lines of each posting, checks the form for knockouts (e.g. required references) before filling it, and reuses tested browser helpers instead of rediscovering each portal's quirks.
+- **Firecrawl (optional):** if the connector is available, searches employer boards, confirms postings are still open and, on supported platforms, reads the form's questions before a browser opens. Free job-board APIs are used first, with a per-run credit cap. Only posting data is sent, never your profile or resume.
 
 ## Guardrails
 
@@ -31,6 +32,7 @@ skills/job-application-agent/
 ├── references/
 │   ├── setup.md                  # first-run onboarding questions
 │   ├── capabilities.md           # capability map + fallbacks
+│   ├── firecrawl.md              # optional: find, verify and pre-read postings
 │   ├── tracker.md                # tracker schema, dedup, confirmation emails
 │   ├── ats-playbook.md           # per-platform form notes
 │   └── screening-answers.md      # screening, EEO, legal, essay rules

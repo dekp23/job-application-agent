@@ -139,6 +139,7 @@ preferences:
   ai_screening_opt_in: false     # AI resume-screening consents (e.g. HiredScore)
   retain_for_other_roles: false  # "keep my application for other openings" consents
   max_batch: 10
+  firecrawl_max_credits: 100  # most Firecrawl credits per run (only if connected)
   follow_up_days: 7
   draft_followups: true
 
