@@ -164,4 +164,6 @@ Aggregators (Simplify, Built In, InternDock, WayUp, Handshake previews) are good
 | Ashby | `api.ashbyhq.com/posting-api/job-board/<co>` |
 | iCIMS | `<tenant>.icims.com/jobs/search?ss=1&searchKeyword=intern` |
 
+If Firecrawl is connected, it covers these and more without a browser, at a small credit cost: see `references/firecrawl.md`. Prefer the free APIs above when they are reachable.
+
 One query per company returns every current role with its posting date, which beats several web searches. Fetch these through the browser tool or web fetch; the shell is often blocked from job sites.

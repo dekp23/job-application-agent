@@ -13,6 +13,7 @@ This file is the control loop. Details live in companion files; open them only a
 |---|---|
 | `references/setup.md` | No profile found, or user asks to set up / update their profile |
 | `references/capabilities.md` | Start of every run (tool check + fallbacks) |
+| `references/firecrawl.md` | Firecrawl tools are connected: finding roles, checking they are open, reading form questions early (Steps 1-3) |
 | `references/tracker.md` | Creating, reading, deduping or updating the tracker; parsing confirmation emails |
 | `references/ats-playbook.md` | Before filling a form on a given platform (read only that platform's section) |
 | `references/screening-answers.md` | Answering screening, EEO, legal, compensation or essay questions |
@@ -49,13 +50,15 @@ These exist because an application is sent in the user's name, to a real employe
 
 ## Step 1 — Intake
 
-Accept any of: one URL, a list of URLs, or search criteria ("SWE internships, summer 2027, NYC or remote"). For search criteria, use web search and aggregators to find **company names**, then list each company's current roles from its own ATS (`references/ats-playbook.md` → "Finding roles fast"); aggregator listings are often stale, and one ATS query replaces several searches. Build a candidate list (company, role, ATS URL, platform, posted date) — cap at the batch size in `preferences.max_batch` (default 10) unless the user says otherwise.
+Accept any of: one URL, a list of URLs, or search criteria ("SWE internships, summer 2027, NYC or remote"). For search criteria, use web search and aggregators to find **company names**, then list each company's current roles from its own ATS (`references/ats-playbook.md` → "Finding roles fast"); aggregator listings are often stale, and one ATS query replaces several searches. If Firecrawl is connected, `references/firecrawl.md` section 1 can search employer boards directly. Build a candidate list (company, role, ATS URL, platform, posted date) — cap at the batch size in `preferences.max_batch` (default 10) unless the user says otherwise.
 
 Normalize each URL (strip tracking params like `utm_*`, `gh_src`, `lever-source`, `ref`, `source`; follow redirects to the ATS posting). Detect the platform from the host (see `references/ats-playbook.md` → "Detect the platform").
 
 ## Step 2 — Deduplicate
 
 Check every candidate against the tracker **before any other work** (rules in `references/tracker.md` → "Dedup"). Skip duplicates and note them for the summary. For large batches with a CSV export available, `python scripts/dedupe.py tracker.csv urls.txt` does this deterministically.
+
+**Then confirm the remaining roles are still open** before spending more on them: `references/firecrawl.md` section 2 if Firecrawl is connected, otherwise the company's ATS listing. Log closed ones as `Skipped - Closed`.
 
 ## Step 3 — Fit check and preparation
 
@@ -69,7 +72,7 @@ For each remaining role, extract from the posting: title, company, location/remo
 - Deadline passed or posting closed.
 - The form **requires** something the profile rules out (references when `provide_references: false`, a fee, an in-person test).
 
-**Look at the form before filling it.** Open the application once and read its step list or section headings (Workday and iCIMS show every step up front; single-page forms show all sections). Note any required references, transcripts, essays, clearance questions or class-year screens now. A knockout found here costs one page read; found mid-form it costs the whole form.
+**Look at the form before filling it.** If Firecrawl is connected, read the form questions for the whole batch first (`references/firecrawl.md` section 3); that works without a browser on several platforms. Otherwise, or where questions aren't covered, open the application once and read its step list or section headings (Workday and iCIMS show every step up front; single-page forms show all sections). Note any required references, transcripts, essays, clearance questions or class-year screens now. A knockout found here costs one page read; found mid-form it costs the whole form.
 
 Borderline cases (e.g., 1 of 5 required skills missing, seniority unclear) are **not** knockouts: apply if the profile's `preferences.apply_when_borderline` is true, otherwise pause with a one-line reason.
 
@@ -144,6 +147,7 @@ Ready to submit (n): Company — Role — (unattended run)
 Skipped (n): Company — Role — duplicate | fit: <reason> | closed
 Drafts created: <list or none>
 Tracker: <link/path>
+Firecrawl credits used: <n> (only if used)
 ```
 
 Keep it to the facts; no commentary on chances.
